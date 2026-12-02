@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Diabetic Retinopathy Detection | AI Screening</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #26374a;
+        }
+
+        header {
+            background: linear-gradient(135deg, #102f50, #087f8c);
+            color: white;
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            color: #d5eef1;
+            font-size: 15px;
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #b8e3e7;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 32px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(20, 50, 80, 0.07);
+        }
+
+        h2 {
+            color: #123b5d;
+            margin-bottom: 15px;
+            font-size: 23px;
+        }
+
+        .section-description {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .upload-box {
+            border: 2px dashed #2996a0;
+            border-radius: 16px;
+            padding: 38px 20px;
+            text-align: center;
+            background: #f3fbfc;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover {
+            background: #eaf7f8;
+            border-color: #087f8c;
+        }
+
+        .upload-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .upload-box label {
+            display: block;
+            font-weight: 600;
+            color: #123b5d;
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #d5e2ea;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #087f8c, #176b78);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(8, 127, 140, 0.25);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        #preview-container {
+            display: none;
+            margin-top: 22px;
+        }
+
+        #preview-container img {
+            max-width: 230px;
+            width: 100%;
+            border-radius: 12px;
+            border: 2px solid #d5e2ea;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f0faf9;
+            border-radius: 16px;
+            border: 1px solid #c5e3e3;
+            text-align: center;
+        }
+
+        .result h2 {
+            color: #087f8c;
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            min-width: 220px;
+            box-shadow: 0 3px 12px rgba(20, 50, 80, 0.06);
+        }
+
+        .result-card span {
+            display: block;
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .result-card strong {
+            color: #087f8c;
+            font-size: 20px;
+        }
+
+        .image-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .image-card {
+            flex: 1;
+            min-width: 230px;
+            text-align: center;
+        }
+
+        .image-card h3 {
+            color: #123b5d;
+            margin-bottom: 15px;
+            font-size: 17px;
+        }
+
+        .image-container img {
+            width: 100%;
+            max-width: 330px;
+            border-radius: 13px;
+            border: 2px solid #d8e8f0;
+        }
+
+        .history-item {
+            padding: 17px;
+            margin-bottom: 12px;
+            background: #f5f9fc;
+            border-left: 4px solid #16858d;
+            border-radius: 8px;
+            color: #40546b;
+        }
+
+        .history-empty {
+            color: #8493a3;
+        }
+
+        .disclaimer {
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 20px;
+            background: #fff8eb;
+            border-left: 5px solid #e9a23b;
+            border-radius: 10px;
+            color: #79521d;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 25px;
+            }
+
+            .container {
+                margin: 18px 12px;
+                padding: 22px;
+            }
+
+            .result-details {
+                flex-direction: column;
+            }
+
+            .image-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Diabetic Retinopathy Detection</h1>
+    <p>AI-Based Retinal Image Analysis Using MobileNetV2</p>
+    <div class="subtitle">ARTIFICIAL INTELLIGENCE | HEALTHCARE | DEEP LEARNING</div>
+</header>
+
+<div class="container">
+
+    <h2>Retinal Image Screening</h2>
+
+    <p class="section-description">
+        Upload a retinal fundus image to analyze and predict
+        the diabetic retinopathy severity level using
+        our deep learning model.
+    </p>
+
+    <div class="upload-box">
+
+        <div class="upload-icon">👁️</div>
+
+        <form method="POST"
+              action="/"
+              enctype="multipart/form-data"
+              onsubmit="return startAnalysis(this);">
+
+            <label for="image">
+                Choose Your Retinal Fundus Image
+            </label>
+
+            <input
+                type="file"
+                id="image"
+                name="image"
+                accept="image/*"
+                onchange="previewImage(event)"
+                required
+            >
+
+            <div id="preview-container">
+                <p>Selected Image Preview</p>
+                <img id="preview" src="" alt="Selected retinal image">
+            </div>
+
+            <br>
+
+            <button type="submit" id="analyze-btn">
+                Analyze Image
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if prediction %}
+
+    <div class="result"
+         data-prediction="{{ prediction }}"
+         data-confidence="{{ confidence }}">
+
+        <h2>Analysis Completed</h2>
+
+        <p>Your retinal image analysis result is ready.</p>
+
+        <div class="result-details">
+
+            <div class="result-card">
+                <span>Predicted Disease Grade</span>
+                <strong>{{ prediction }}</strong>
+            </div>
+
+            <div class="result-card">
+                <span>Prediction Confidence</span>
+                <strong>{{ confidence }}%</strong>
+            </div>
+
+        </div>
+
+        <div class="image-container">
+
+            <div class="image-card">
+                <h3>Original Retinal Image</h3>
+
+                <img
+                    src="{{ url_for('static', filename='uploaded_image.png') }}"
+                    alt="Original Retinal Image"
+                >
+            </div>
+
+            <div class="image-card">
+                <h3>Grad-CAM Visualization</h3>
+
+                <img
+                    src="{{ url_for('static', filename='gradcam_overlay.png') }}"
+                    alt="Grad-CAM Visualization"
+                >
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<div class="container">
+
+    <h2>Prediction History</h2>
+
+    <p class="section-description">
+        Review your previous retinal image analysis results.
+    </p>
+
+    <div id="history-list">
+        <p class="history-empty">No previous predictions yet.</p>
+    </div>
+
+</div>
+
+<div class="disclaimer">
+    <strong>Medical Disclaimer:</strong>
+    This application is developed for academic and educational
+    purposes only. It is not intended to replace professional
+    medical advice, clinical examination or diagnosis.
+</div>
+
+<footer>
+    <p>Diabetic Retinopathy Detection | CSE Academic Project</p>
+    <p>Powered by Deep Learning and MobileNetV2</p>
+</footer>
+
+<script>
+
+    // Retinal Image Preview
+
+    function previewImage(event) {
+
+        const file = event.target.files[0];
+
+        if (file) {
+
+            const preview = document.getElementById("preview");
+            const container = document.getElementById("preview-container");
+
+            preview.src = URL.createObjectURL(file);
+
+            container.style.display = "block";
+        }
+    }
+
+
+    // Analyze Button
+
+    function startAnalysis(form) {
+
+        const fileInput = document.getElementById("image");
+
+        if (!fileInput.files.length) {
+            alert("Please select a retinal image first.");
+            return false;
+        }
+
+        const button = document.getElementById("analyze-btn");
+
+        button.innerText = "Analyzing...";
+        button.disabled = true;
+
+        return true;
+    }
+
+
+    // Prediction History
+
+    const historyList = document.getElementById("history-list");
+
+    let history = JSON.parse(
+        sessionStorage.getItem("predictionHistory") || "[]"
+    );
+
+    const resultCard = document.querySelector(".result");
+
+    if (resultCard) {
+
+        const predictedClass = resultCard.dataset.prediction;
+        const confidence = resultCard.dataset.confidence;
+
+        const entry =
+            "Predicted Class: " + predictedClass +
+            " | Confidence: " + confidence + "%";
+
+        if (history[history.length - 1] !== entry) {
+
+            history.push(entry);
+
+            sessionStorage.setItem(
+                "predictionHistory",
+                JSON.stringify(history)
+            );
+        }
+    }
+
+    historyList.innerHTML = "";
+
+    if (history.length === 0) {
+
+        historyList.innerText = "No previous predictions yet.";
+        historyList.className = "history-empty";
+
+    } else {
+
+        history.forEach(function(item) {
+
+            const div = document.createElement("div");
+
+            div.className = "history-item";
+            div.innerText = item;
+
+            historyList.appendChild(div);
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Dataset
+aptos2019-blindness-detection/
+*.zip
+
+# Processed data
+preprocessing/processed_images/
+preprocessing/processed_labels.csv
+
+# Trained models
+*.keras
+*.h5
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Temporary images
+backend/static/uploaded_image.png
+backend/static/gradcam_overlay.png
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets
+.env
